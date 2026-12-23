@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#030a1c">
+    <meta name="description" content="Nova Crawler — collect and index public webpages for NovaSearch.">
+
+    <title>Nova Crawler — Web Collection Console</title>
+
+    <style>
+
+        :root {
+            color-scheme: dark;
+            --bg: #030a1c;
+            --panel: rgba(5, 17, 43, .82);
+            --panel-strong: rgba(4, 13, 34, .94);
+            --line: rgba(104, 177, 255, .28);
+            --cyan: #55e4ff;
+            --blue: #238bff;
+            --violet: #a77cff;
+            --muted: #a9bad7;
+            --white: #f4f8ff;
+            --green: #52e6ba;
+            --red: #ff8094;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--white);
+
+            font-family: Inter, ui-sans-serif, system-ui,
+                -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(2, 8, 25, .30) 0%,
+                    rgba(2, 8, 25, .62) 52%,
+                    rgba(2, 8, 25, .88) 100%
+                ),
+                radial-gradient(
+                    circle at 50% 8%,
+                    rgba(23, 83, 176, .16),
+                    transparent 42%
+                ),
+                url("{{ url_for('static', filename='images/cosmic-background.webp') }}")
+                center center / cover fixed,
+                #030a1c;
+
+            overflow-x: hidden;
+        }
+
+        /* BACKGROUND ANIMATION */
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: .25;
+        }
+
+        body::before {
+            width: 340px;
+            height: 340px;
+            top: 18%;
+            left: -150px;
+            background: #087dff;
+            animation: drift 16s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            width: 380px;
+            height: 380px;
+            right: -180px;
+            bottom: 2%;
+            background: #8a35ff;
+            animation: drift 20s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .45;
+                box-shadow: 0 0 4px var(--green);
+            }
+        }
+
+        @keyframes drift {
+            to {
+                transform: translate3d(35px, -22px, 0) scale(1.12);
+            }
+        }
+
+
+        /* MAIN CONTAINER */
+
+        .shell {
+            position: relative;
+            z-index: 1;
+            width: min(1160px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 22px 0 48px;
+        }
+
+
+        /* NAVBAR */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 14px 20px;
+
+            border: 1px solid rgba(104, 159, 255, .48);
+            border-radius: 22px;
+
+            background:
+                linear-gradient(
+                    105deg,
+                    rgba(2, 10, 29, .94),
+                    rgba(4, 15, 39, .88)
+                );
+
+            box-shadow:
+                0 0 28px rgba(20, 116, 255, .20),
+                inset 0 0 18px rgba(34, 126, 255, .08);
+
+            backdrop-filter: blur(16px);
+        }
+
+
+        /* LEFT SIDE: HOME + LOGO */
+
+        .brand-column {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand img {
+            width: 54px;
+            height: 54px;
+            flex: 0 0 54px;
+            object-fit: contain;
+            opacity: 1;
+
+            filter:
+                brightness(1.18)
+                contrast(1.08)
+                drop-shadow(0 0 12px rgba(75, 205, 255, .68));
+        }
+
+        .brand-name {
+            font-size: clamp(19px, 2.3vw, 27px);
+            font-weight: 800;
+            letter-spacing: -.7px;
+            white-space: nowrap;
+        }
+
+        .brand-name span {
+            color: var(--cyan);
+        }
+
+        .brand-tag {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+
+        /* NAV BUTTONS */
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .nav a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            min-height: 46px;
+            min-width: 118px;
+
+            color: #dceaff;
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 750;
+
+            padding: 10px 18px;
+
+            border: 1px solid rgba(106, 165, 238, .30);
+            border-radius: 999px;
+
+            background: rgba(4, 17, 43, .72);
+
+            transition:
+                transform .18s ease,
+                border-color .18s ease,
+                background .18s ease,
+                box-shadow .18s ease;
+        }
+
+        .nav a .nav-icon {
+            display: inline-grid;
+            place-items: center;
+
+            width: 18px;
+            height: 18px;
+
+            color: #85eaff;
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        .nav a:hover,
+        .nav a:focus-visible {
+            color: white;
+            border-color: rgba(70, 196, 255, .82);
+
+            background:
+                linear-gradient(
+                    110deg,
+                    rgba(16, 120, 255, .42),
+                    rgba(49, 207, 255, .18)
+                );
+
+            box-shadow: 0 0 20px rgba(20, 147, 255, .28);
+
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .nav a.active,
+        .nav a[aria-current="page"] {
+            color: #fff;
+            border-color: rgba(76, 207, 255, .92);
+
+            background:
+                linear-gradient(
+                    110deg,
+                    rgba(13, 126, 255, .64),
+                    rgba(35, 199, 255, .28)
+                );
+
+            box-shadow:
+                0 0 22px rgba(20, 147, 255, .34),
+                inset 0 0 12px rgba(148, 233, 255, .12);
+        }
+
+        /* Home button keeps the same pill style */
+        .home-nav {
+            justify-content: flex-start;
+        }
+
+        .home-nav a {
+            flex: 0 0 auto;
+        }
+
+
+        /* HERO */
+
+        .hero {
+            text-align: center;
+            padding: clamp(42px, 7vh, 78px) 12px 30px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+
+            padding: 8px 14px;
+
+            border: 1px solid rgba(86, 197, 255, .34);
+            border-radius: 999px;
+
+            background: rgba(4, 21, 52, .7);
+
+            color: #bfeeff;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 12px var(--green);
+            animation: pulse 1.8s infinite;
+        }
+
+        h1 {
+            margin: 20px 0 10px;
+            font-size: clamp(38px, 6vw, 68px);
+            line-height: 1.02;
+            letter-spacing: -2.7px;
+            text-shadow: 0 0 30px rgba(45, 151, 255, .22);
+        }
+
+        h1 span {
+            color: var(--cyan);
+        }
+
+        .hero-copy {
+            max-width: 680px;
+            margin: 0 auto;
+            color: #c0cee6;
+            font-size: clamp(15px, 1.8vw, 18px);
+            line-height: 1.65;
+        }
+
+
+        /* WORKSPACE */
+
+        .workspace {
+            display: grid;
+            grid-template-columns:
+                minmax(0, 1.55fr)
+                minmax(260px, .85fr);
+
+            gap: 18px;
+            align-items: start;
+        }
+
+        .glass {
+            border: 1px solid var(--line);
+            border-radius: 24px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(7, 22, 54, .91),
+                    rgba(4, 12, 32, .88)
+                );
+
+            box-shadow:
+                0 18px 55px rgba(0, 0, 0, .26),
+                inset 0 1px 0 rgba(255,255,255,.04),
+                0 0 30px rgba(34, 137, 255, .09);
+
+            backdrop-filter: blur(18px);
+        }
+
+        .crawl-card {
+            padding: clamp(22px, 3.2vw, 34px);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            margin: 0 0 7px;
+            font-size: 22px;
+        }
+
+        .section-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .icon-badge {
+            display: grid;
+            place-items: center;
+            flex: 0 0 48px;
+            height: 48px;
+
+            border-radius: 15px;
+            color: var(--cyan);
+            font-size: 22px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(37, 145, 255, .22),
+                    rgba(142, 89, 255, .16)
+                );
+
+            border: 1px solid rgba(92, 190, 255, .32);
+
+            box-shadow: 0 0 20px rgba(38, 142, 255, .13);
+        }
+
+
+        /* URL FORM */
+
+        .url-label {
+            display: block;
+            color: #e5f4ff;
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .url-row {
+            display: flex;
+            gap: 10px;
+            padding: 7px;
+
+            border: 1px solid rgba(74, 176, 255, .6);
+            border-radius: 17px;
+
+            background: rgba(0, 8, 26, .72);
+
+            box-shadow:
+                0 0 22px rgba(0, 142, 255, .12),
+                inset 0 0 14px rgba(34, 111, 210, .08);
+        }
+
+        .url-row:focus-within {
+            border-color: var(--cyan);
+            box-shadow:
+                0 0 0 3px rgba(65, 203, 255, .12),
+                0 0 28px rgba(0, 142, 255, .2);
+        }
+
+        .url-input {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: white;
+            padding: 12px 13px;
+            font: inherit;
+            font-size: 15px;
+        }
+
+        .url-input::placeholder {
+            color: #8198bc;
+        }
+
+        .crawl-button {
+            flex: 0 0 auto;
+            border: 0;
+            border-radius: 12px;
+            padding: 0 20px;
+
+            color: #00152c;
+
+            background:
+                linear-gradient(
+                    110deg,
+                    #70edff,
+                    #38aaff 55%,
+                    #8b8dff
+                );
+
+            font-weight: 850;
+            font-size: 14px;
+            cursor: pointer;
+
+            box-shadow: 0 0 20px rgba(45, 174, 255, .3);
+
+            transition:
+                transform .18s ease,
+                filter .18s ease;
+        }
+
+        .crawl-button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .crawl-button:disabled {
+            cursor: wait;
+            opacity: .8;
+            transform: none;
+        }
+
+        .form-hint {
+            margin: 10px 2px 0;
+            color: #91a8ca;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+
+        /* STATUS */
+
+        .status-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+
+            margin-top: 20px;
+            padding: 15px 16px;
+
+            border-radius: 15px;
+            border: 1px solid rgba(105, 160, 220, .25);
+            background: rgba(2, 10, 29, .55);
+        }
+
+        .status-box.success {
+            border-color: rgba(82, 230, 186, .48);
+            background: rgba(16, 92, 77, .16);
+        }
+
+        .status-box.error {
+            border-color: rgba(255, 128, 148, .48);
+            background: rgba(115, 30, 52, .17);
+        }
+
+        .status-symbol {
+            flex: 0 0 auto;
+            font-size: 19px;
+            line-height: 1.2;
+        }
+
+        .status-text {
+            color: #dceaff;
+            font-size: 14px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+
+        .status-text strong {
+            display: block;
+            color: white;
+            margin-bottom: 3px;
+        }
+
+
+        /* PIPELINE */
+
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+            margin-top: 25px;
+        }
+
+        .pipeline-step {
+            min-width: 0;
+            padding: 13px 9px;
+            border-radius: 14px;
+            text-align: center;
+            background: rgba(3, 13, 34, .58);
+            border: 1px solid rgba(101, 157, 224, .2);
+        }
+
+        .pipeline-step .step-icon {
+            color: var(--cyan);
+            font-size: 19px;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .pipeline-step strong {
+            display: block;
+            color: #e8f4ff;
+            font-size: 11px;
+        }
+
+        .pipeline-step small {
+            display: block;
+            margin-top: 4px;
+            color: #90a5c6;
+            font-size: 10px;
+        }
+
+
+        /* SIDEBAR */
+
+        .side-column {
+            display: grid;
+            gap: 18px;
+        }
+
+        .stats-card {
+            padding: 22px;
+        }
+
+        .stats-card h3 {
+            margin: 0 0 15px;
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat {
+            padding: 15px 13px;
+            border-radius: 15px;
+            background: rgba(2, 10, 29, .62);
+            border: 1px solid rgba(94, 164, 235, .2);
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--cyan);
+            font-size: 29px;
+            line-height: 1;
+            letter-spacing: -.8px;
+        }
+
+        .stat span {
+            display: block;
+            margin-top: 8px;
+            color: #9db0ce;
+            font-size: 11px;
+        }
+
+        .tip-card {
+            padding: 21px 22px;
+        }
+
+        .tip-card h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+        }
+
+        .tip-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .tip-card code {
+            color: #a9eaff;
+            font-size: 12px;
+        }
+
+
+        /* RECENT DOCUMENTS */
+
+        .recent {
+            margin-top: 18px;
+            padding: 22px;
+        }
+
+        .recent-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .recent-head h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .recent-head a {
+            color: var(--cyan);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .recent-list {
+            display: grid;
+            gap: 9px;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 12px 13px;
+            border-radius: 13px;
+            background: rgba(2, 10, 29, .5);
+            border: 1px solid rgba(94, 164, 235, .16);
+        }
+
+        .recent-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 34px;
+            height: 34px;
+            border-radius: 11px;
+            color: var(--cyan);
+            background: rgba(33, 128, 255, .13);
+        }
+
+        .recent-meta {
+            min-width: 0;
+        }
+
+        .recent-meta strong {
+            display: block;
+            overflow: hidden;
+            color: #e9f5ff;
+            font-size: 13px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .recent-meta a {
+            display: block;
+            overflow: hidden;
+            margin-top: 4px;
+            color: #8fa9cc;
+            font-size: 11px;
+            text-decoration: none;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .empty-recent {
+            color: #93a9c9;
+            text-align: center;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+
+        /* FOOTER */
+
+        .footer {
+            padding: 25px 8px 0;
+            color: #7f95b8;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .footer strong {
+            color: #b9eaff;
+        }
+
+
+        /* LOADING */
+
+        .loading-indicator {
+            display: none;
+            align-items: center;
+            gap: 9px;
+            margin-top: 14px;
+            color: #aeefff;
+            font-size: 13px;
+        }
+
+        .loading-indicator.visible {
+            display: flex;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid rgba(100, 221, 255, .25);
+            border-top-color: var(--cyan);
+            animation: spin .75s linear infinite;
+        }
+
+
+        /* RESPONSIVE */
+
+        @media (max-width: 820px) {
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .side-column {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .shell {
+                width: min(100% - 22px, 1160px);
+                padding-top: 11px;
+            }
+
+            .topbar {
+                padding: 10px 12px;
+                border-radius: 17px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .brand-column {
+                width: 100%;
+            }
+
+            .brand img {
+                width: 46px;
+                height: 46px;
+                flex-basis: 46px;
+            }
+
+            .brand-column .home-nav {
+                width: auto;
+                justify-content: flex-start;
+            }
+
+            .brand-column .home-nav a {
+                flex: 0 0 auto;
+            }
+
+            .topbar > .nav {
+                width: 100%;
+                justify-content: flex-end;
+                gap: 7px;
+            }
+
+            .nav a {
+                flex: 1 1 0;
+                min-width: 0;
+                min-height: 42px;
+                padding: 8px 9px;
+                font-size: 12px;
+                gap: 6px;
+            }
+
+            .nav a .nav-icon {
+                font-size: 15px;
+                width: 15px;
+            }
+
+            .hero {
+                padding-top: 42px;
+            }
+
+            h1 {
+                letter-spacing: -1.6px;
+            }
+
+            .url-row {
+                flex-direction: column;
+            }
+
+            .crawl-button {
+                min-height: 48px;
+            }
+
+            .pipeline {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .side-column {
+                grid-template-columns: 1fr;
+            }
+
+            .recent {
+                padding: 17px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    {% set indexed_count = document_count|default(0) %}
+    {% set domain_total = domain_count|default(0) %}
+    {% set recent_items = recent_documents|default([], true) %}
+
+
+    <div class="shell">
+
+
+        <!-- =================================
+             NAVBAR
+        ================================== -->
+
+       <header class="topbar">
+
+    <!-- NOVASEARCH ORIGINAL LOGO -->
+    <a class="brand"
+       href="/"
+       aria-label="NovaSearch Home">
+
+        <img
+            src="{{ url_for('static', filename='images/nova-nav-logo.png') }}"
+            alt="NovaSearch Logo">
+
+        <div>
+            <div class="brand-name">
+                Nova<span>Crawler</span>
+            </div>
+
+            <div class="brand-tag">
+                Web Collection Console
+            </div>
+        </div>
+
+    </a>
+
+    <!-- NAVIGATION BUTTONS -->
+    <nav class="nav" aria-label="Main navigation">
+
+        <!-- HOME -->
+        <a href="/" aria-label="NovaSearch Home">
+            <span class="nav-icon">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <!-- CRAWLER -->
+        <a href="/nova-crawler"
+           class="active"
+           aria-current="page">
+
+            <span class="nav-icon">◎</span>
+            <span>Crawler</span>
+
+        </a>
+
+        <!-- DOCUMENTS -->
+        <a href="/documents">
+            <span class="nav-icon">▤</span>
+            <span>Documents</span>
+        </a>
+
+    </nav>
+
+</header>
+
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <div class="eyebrow">
+
+                <span class="pulse-dot"></span>
+
+                Nova data collection system
+
+            </div>
+
+            <h1>
+                Explore the web.
+                <br>
+                <span>Bring knowledge home.</span>
+            </h1>
+
+            <p class="hero-copy">
+                Nova Crawler fetches a public webpage,
+                extracts its useful content and saves it
+                to your NovaSearch document library — ready for searching.
+            </p>
+
+        </section>
+
+
+
+        <!-- MAIN CONTENT -->
+
+        <main>
+
+            <div class="workspace">
+
+
+                <!-- CRAWLER FORM -->
+
+                <section class="glass crawl-card"
+                         aria-labelledby="crawl-title">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h2 id="crawl-title">
+                                Start a new crawl
+                            </h2>
+
+                            <p>
+                                Enter one public webpage URL
+                                to collect and index its content.
+                            </p>
+
+                        </div>
+
+                        <div class="icon-badge" aria-hidden="true">
+                            ⌁
+                        </div>
+
+                    </div>
+
+
+                    <form id="crawlForm"
+                          method="POST"
+                          action="/nova-crawler"
+                          novalidate>
+
+                        <label class="url-label"
+                               for="urlInput">
+                            Website URL
+                        </label>
+
+
+                        <div class="url-row">
+
+                            <input
+                                class="url-input"
+                                id="urlInput"
+                                type="url"
+                                name="url"
+                                value="{{ submitted_url|default('', true) }}"
+                                placeholder="https://example.com/article"
+                                maxlength="2048"
+                                autocomplete="url"
+                                inputmode="url"
+                                required
+                                aria-describedby="urlHint urlError"
+                            >
+
+                            <button class="crawl-button"
+                                    id="crawlButton"
+                                    type="submit">
+
+                                ↗ &nbsp; Crawl webpage
+
+                            </button>
+
+                        </div>
+
+
+                        <p class="form-hint" id="urlHint">
+                            Only public HTTP or HTTPS pages.
+                            Nova Crawler currently fetches one submitted page per request.
+                        </p>
+
+
+                        <p class="form-hint"
+                           id="urlError"
+                           role="alert"
+                           style="display:none;color:#ff9eae;">
+                        </p>
+
+
+                        <div class="loading-indicator"
+                             id="loadingIndicator"
+                             role="status"
+                             aria-live="polite">
+
+                            <span class="spinner"
+                                  aria-hidden="true"></span>
+
+                            <span>
+                                Nova Crawler is processing your URL.
+                                This page will update when the server responds.
+                            </span>
+
+                        </div>
+
+                    </form>
+
+
+                    {% if message %}
+
+                    <div class="status-box {{ message_type|default('info') }}"
+                         role="status"
+                         aria-live="polite">
+
+                        <div class="status-symbol" aria-hidden="true">
+
+                            {% if message_type|default('') == 'success' %}
+                                ✓
+                            {% elif message_type|default('') == 'error' %}
+                                !
+                            {% else %}
+                                ℹ
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="status-text">
+
+                            <strong>
+
+                                {% if message_type|default('') == 'success' %}
+                                    Crawl completed
+                                {% elif message_type|default('') == 'error' %}
+                                    Crawl needs attention
+                                {% else %}
+                                    Crawler update
+                                {% endif %}
+
+                            </strong>
+
+                            {{ message }}
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <!-- CRAWLING PIPELINE -->
+
+                    <div class="pipeline"
+                         aria-label="Crawler workflow">
+
+                        <div class="pipeline-step">
+                            <span class="step-icon">◎</span>
+                            <strong>Validate URL</strong>
+                            <small>Check address</small>
+                        </div>
+
+                        <div class="pipeline-step">
+                            <span class="step-icon">⇩</span>
+                            <strong>Fetch page</strong>
+                            <small>Retrieve HTML</small>
+                        </div>
+
+                        <div class="pipeline-step">
+                            <span class="step-icon">⌘</span>
+                            <strong>Extract content</strong>
+                            <small>Title and text</small>
+                        </div>
+
+                        <div class="pipeline-step">
+                            <span class="step-icon">▣</span>
+                            <strong>Store document</strong>
+                            <small>Index for search</small>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- SIDEBAR -->
+
+                <aside class="side-column">
+
+                    <section class="glass stats-card"
+                             aria-labelledby="stats-title">
+
+                        <h3 id="stats-title">
+                            Crawler overview
+                        </h3>
+
+                        <div class="stats-grid">
+
+                            <div class="stat">
+                                <strong>{{ indexed_count }}</strong>
+                                <span>Stored pages</span>
+                            </div>
+
+                            <div class="stat">
+                                <strong>{{ domain_total }}</strong>
+                                <span>Unique domains</span>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <section class="glass tip-card">
+
+                        <h3>
+                            What happens after crawling?
+                        </h3>
+
+                        <p>
+                            The page is passed to the extractor.
+                            Its title, headings, paragraphs and links
+                            are saved in the local document store,
+                            where NovaSearch can retrieve and rank
+                            matching content.
+                        </p>
+
+                    </section>
+
+                </aside>
+
+            </div>
+
+
+
+            <!-- RECENTLY STORED DOCUMENTS -->
+
+            <section class="glass recent"
+                     aria-labelledby="recent-title">
+
+                <div class="recent-head">
+
+                    <h2 id="recent-title">
+                        Recently stored pages
+                    </h2>
+
+                    <a href="/documents">
+                        Open document library →
+                    </a>
+
+                </div>
+
+
+                <div class="recent-list">
+
+                    {% for doc in recent_items %}
+
+                    <div class="recent-item">
+
+                        <div class="recent-icon"
+                             aria-hidden="true">
+                            ▤
+                        </div>
+
+                        <div class="recent-meta">
+
+                            <strong>
+                                {{ doc.title or 'Untitled webpage' }}
+                            </strong>
+
+                            <a href="{{ doc.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                {{ doc.url }}
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="empty-recent">
+                        No pages stored yet.
+                        Crawl a public webpage to start your library.
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            Part of <strong>NovaSearch</strong>
+            · Nova Crawler Web Collection Console
+
+        </footer>
+
+    </div>
+
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        (() => {
+
+            const form = document.getElementById('crawlForm');
+            const input = document.getElementById('urlInput');
+            const button = document.getElementById('crawlButton');
+            const loading = document.getElementById('loadingIndicator');
+            const error = document.getElementById('urlError');
+
+            if (!form || !input || !button || !loading || !error) {
+                return;
+            }
+
+            form.addEventListener('submit', (event) => {
+
+                error.style.display = 'none';
+                error.textContent = '';
+
+                let parsed;
+
+                try {
+
+                    parsed = new URL(input.value.trim());
+
+                } catch (_) {
+
+                    event.preventDefault();
+
+                    error.textContent =
+                        'Please enter a valid website URL.';
+
+                    error.style.display = 'block';
+
+                    input.focus();
+
+                    return;
+                }
+
+
+                if (
+                    !['http:', 'https:'].includes(parsed.protocol)
+                    || !parsed.hostname
+                ) {
+
+                    event.preventDefault();
+
+                    error.textContent =
+                        'Only complete HTTP or HTTPS URLs are supported.';
+
+                    error.style.display = 'block';
+
+                    input.focus();
+
+                    return;
+                }
+
+
+                button.disabled = true;
+                button.textContent = 'Crawling…';
+
+                loading.classList.add('visible');
+
+            });
+
+        })();
+
+    </script>
+
+</body>
+</html>

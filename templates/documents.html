@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COSMIC DOCUMENT — Document Library</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --cyan: #55e4ff;
+            --muted: #a9bad7;
+            --line: rgba(104, 177, 255, .35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+        }
+
+        body {
+            position: relative;
+            isolation: isolate;
+            min-height: 100vh;
+            margin: 0;
+            color: #f4f8ff;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: #030a1c;
+        }
+
+        /* Background is its own positive stacking layer, never hidden behind body. */
+        .cosmic-background {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: url("{{ url_for('static', filename='images/COSMIC DOCUMENT.webp') }}");
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            pointer-events: none;
+        }
+
+        .background-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(
+                180deg,
+                rgba(2, 8, 25, .16),
+                rgba(2, 8, 25, .38)
+            );
+            pointer-events: none;
+        }
+
+        .shell {
+            position: relative;
+            z-index: 2;
+            width: min(1160px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 22px 0 45px;
+        }
+
+        .topbar,
+        .panel,
+        .stat {
+            background: rgba(4, 15, 39, .76);
+            border: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 0 28px rgba(20, 116, 255, .13);
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 14px 20px;
+            border-radius: 20px;
+        }
+
+        .brand {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .brand strong {
+            font-size: 25px;
+        }
+
+        .brand strong span {
+            color: var(--cyan);
+        }
+
+        .tag {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .nav a,
+        .btn {
+            padding: 11px 17px;
+            border: 1px solid rgba(106, 165, 238, .34);
+            border-radius: 999px;
+            color: #e4f3ff;
+            background: rgba(4, 17, 43, .86);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .nav a:hover,
+        .nav .active,
+        .btn:hover {
+            border-color: var(--cyan);
+            background: rgba(20, 124, 255, .48);
+        }
+
+        .hero {
+            padding: 54px 10px 30px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            margin: 18px 0;
+            font-size: clamp(38px, 6vw, 64px);
+            text-shadow: 0 3px 22px rgba(0, 0, 0, .65);
+        }
+
+        .hero h1 span {
+            color: var(--cyan);
+            text-shadow: 0 0 25px rgba(85, 228, 255, .55);
+        }
+
+        .hero p {
+            color: #e0ebfa;
+            line-height: 1.7;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 9px 16px;
+            border: 1px solid rgba(86, 197, 255, .55);
+            border-radius: 99px;
+            color: #bfeeff;
+            background: rgba(6, 26, 53, .78);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin: 18px 0;
+        }
+
+        .stat {
+            padding: 20px;
+            border-radius: 18px;
+        }
+
+        .stat b {
+            display: block;
+            color: var(--cyan);
+            font-size: 32px;
+        }
+
+        .stat small {
+            color: var(--muted);
+        }
+
+        .panel {
+            margin: 16px 0;
+            padding: 22px;
+            border-radius: 22px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .search {
+            display: flex;
+            flex: 1;
+            gap: 8px;
+            min-width: 240px;
+        }
+
+        .search input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid rgba(89, 186, 255, .4);
+            border-radius: 12px;
+            color: #fff;
+            background: rgba(2, 10, 29, .92);
+            font-size: 14px;
+        }
+
+        .search input::placeholder {
+            color: #92a8c8;
+        }
+
+        .btn {
+            cursor: pointer;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .card {
+            min-width: 0;
+            padding: 18px;
+            border: 1px solid rgba(106, 165, 238, .38);
+            border-radius: 17px;
+            background: rgba(2, 11, 32, .84);
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .card p,
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .url {
+            display: block;
+            overflow-wrap: anywhere;
+            margin: 10px 0;
+            color: #7ddfff;
+            font-size: 12px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .actions a {
+            color: var(--cyan);
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .delete {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 128, 148, .55);
+            border-radius: 9px;
+            color: #ffdce4;
+            background: rgba(97, 35, 58, .55);
+            cursor: pointer;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            padding: 38px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        footer {
+            padding: 24px;
+            color: #c2d2eb;
+            font-size: 12px;
+            text-align: center;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+        }
+
+        @media (max-width: 700px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav {
+                width: 100%;
+            }
+
+            .nav a {
+                flex: 1;
+                text-align: center;
+            }
+
+            .stats,
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding-top: 38px;
+            }
+
+            .cosmic-background {
+                background-attachment: scroll;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-background" aria-hidden="true"></div>
+    <div class="background-overlay" aria-hidden="true"></div>
+
+    <main class="shell">
+        <header class="topbar">
+            <a class="brand" href="/">
+                <strong>COSMIC <span>DOCUMENT</span></strong>
+                <div class="tag">Knowledge Library</div>
+            </a>
+
+            <nav class="nav" aria-label="Main navigation">
+                <a href="/">Home</a>
+                <a href="/nova-crawler">Crawler</a>
+                <a class="active" href="/documents">Documents</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <span class="eyebrow">✦ COSMIC KNOWLEDGE CENTER</span>
+            <h1>Your knowledge.<br><span>One universe.</span></h1>
+            <p>Explore, search and manage every webpage collected by Nova Crawler.</p>
+        </section>
+
+        <section class="stats" aria-label="Document statistics">
+            <div class="stat">
+                <b>{{ documents|length }}</b>
+                <small>Total stored documents</small>
+            </div>
+            <div class="stat">
+                <b>{{ domain_count|default(0) }}</b>
+                <small>Unique domains</small>
+            </div>
+            <div class="stat">
+                <b>{{ result_count|default(documents|length) }}</b>
+                <small>Search results</small>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="toolbar">
+                <div>
+                    <h2 style="margin: 0 0 5px;">Document Library</h2>
+                    <div class="muted">Search indexed pages by title, URL or content.</div>
+                </div>
+
+                <form class="search" method="get" action="/documents">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ query|default('') }}"
+                        placeholder="Search documents..."
+                        aria-label="Search documents"
+                    >
+                    <button class="btn" type="submit">⌕ Search</button>
+                </form>
+            </div>
+
+            <div class="grid">
+                {% for doc in documents %}
+                    <article class="card">
+                        <h3>{{ doc.title or doc.get('content', {}).get('title', 'Untitled webpage') }}</h3>
+                        <span class="url">{{ doc.url }}</span>
+                        <p>{{ doc.description or doc.get('content', {}).get('text', '')|truncate(190) }}</p>
+                        <div class="muted">Document ID: {{ doc.document_id }}</div>
+
+                        <div class="actions">
+                            <a href="/documents/{{ doc.document_id }}">View details →</a>
+                            <form
+                                method="post"
+                                action="/delete/{{ doc.document_id }}"
+                                onsubmit="return confirm('Delete this document?')"
+                            >
+                                <button class="delete" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="empty">
+                        No matching documents found. Crawl a public webpage first, or try another search.
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <footer>COSMIC DOCUMENT · YOUR KNOWLEDGE LIBRARY</footer>
+    </main>
+</body>
+</html>
