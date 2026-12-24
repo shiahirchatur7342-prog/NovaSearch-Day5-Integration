@@ -3,457 +3,442 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#020817">
-
-    <title>NovaSearch — Search Smarter</title>
+    <meta name="theme-color" content="#030a1e">
+    <title>NovaSearch | Search Smarter. Explore More.</title>
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         html, body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            background: #020817;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #eef6ff;
+            background: #030a1e;
+            overflow-x: hidden;
         }
 
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            overflow: hidden;
-        }
-
-        .nova-stage {
+        .cosmic-page {
             position: relative;
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            min-height: 520px;
-            overflow: hidden;
-            isolation: isolate;
-            background: #020817;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                radial-gradient(circle at 50% 24%, rgba(45, 140, 255, 0.24), transparent 55%),
+                radial-gradient(circle at 80% 62%, rgba(138, 66, 255, 0.2), transparent 50%),
+                radial-gradient(circle at 50% 48%, rgba(3, 14, 42, 0.28), rgba(2, 7, 22, 0.86) 86%),
+                url("{{ url_for('static', filename='images/cosmic-background.webp') }}") center / cover no-repeat fixed;
         }
 
-        /* BACKGROUND */
-
-        .reference-scene {
-            position: absolute;
+        .cosmic-page::before {
+            content: "";
+            position: fixed;
             inset: 0;
-            transform-origin: center;
-            animation: reference-drift 19s ease-in-out infinite alternate;
-            will-change: transform;
+            pointer-events: none;
+            z-index: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(2, 8, 24, 0.42) 0%,
+                rgba(2, 10, 30, 0.18) 50%,
+                rgba(2, 7, 22, 0.82) 100%
+            );
         }
 
-        .reference-scene img {
-            display: block;
+        #starCanvas {
+            position: fixed;
+            inset: 0;
             width: 100%;
             height: 100%;
-            object-fit: fill;
+            z-index: 1;
             pointer-events: none;
+        }
+
+        nav, main, footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Glass Pill Navbar */
+        .nav-wrap {
+            padding: 18px 20px 0;
+        }
+
+        nav {
+            width: min(1160px, 100%);
+            margin: 0 auto;
+            min-height: 64px;
+            padding: 10px 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(93, 212, 255, 0.65);
+            background: rgba(6, 18, 49, 0.78);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 24px rgba(24, 156, 255, 0.28);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #46d2ff;
+            text-decoration: none;
+            text-shadow: 0 0 14px rgba(0, 207, 255, 0.65);
+        }
+
+        .logo span {
+            color: #ffffff;
+        }
+
+        .nav-badge {
+            width: 48px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid rgba(93, 218, 255, 0.85);
+            background: #050b1d;
+            box-shadow: 0 0 12px rgba(0, 207, 255, 0.55);
+            display: flex;
+            place-items: center;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .nav-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: 35% center;
+            transform: translateX(-3px);
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #dceeff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 999px;
+            transition: 0.2s ease;
+        }
+
+        .nav-links a.active,
+        .nav-links a:hover {
+            color: #ffffff;
+            background: linear-gradient(90deg, rgba(23, 132, 255, 0.88), rgba(59, 214, 255, 0.88));
+            box-shadow: 0 0 16px rgba(59, 214, 255, 0.45);
+        }
+
+        /* Center Stage */
+        main {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 28px 20px;
+        }
+
+        .hero {
+            width: min(780px, 100%);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-emblem {
+            width: 220px;
+            height: 195px;
+            border-radius: 16px;
+            border: 2px solid #42dfff;
+            background: #050b1d;
+            box-shadow:
+                0 0 24px rgba(0, 207, 255, 0.65),
+                0 0 55px rgba(0, 207, 255, 0.35);
+            display: grid;
+            object-position: 35% center;
+            transform: translateX(-6px);
+            place-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 0 auto 14px;
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .hero-emblem img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #050b1d;
+            object-position: 35% center;
+            margin: 0 auto;
+            float: none;
+            transform: translateX(-6px);
+            display: block;
+            object-position: center 50%;
+            display: block;
+        }
+
+        .hero-emblem-glyph {
+            font-size: 46px;
+            color: #ffffff;
+            text-shadow: 0 0 18px rgba(120, 236, 255, 0.95);
+            line-height: 1;
+        }
+
+        h1 {
+            font-size: clamp(38px, 5.5vw, 64px);
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #ffffff, #57eaff, #9c8cff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            color: #dceeff;
+            font-size: clamp(14px, 1.6vw, 18px);
+            margin-bottom: 24px;
+        }
+
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 58px;
+            border: 1.5px solid rgba(93, 218, 255, 0.92);
+            border-radius: 999px;
+            padding: 8px 10px 8px 22px;
+            background: rgba(5, 16, 44, 0.86);
+            backdrop-filter: blur(12px);
+            box-shadow:
+                0 0 28px rgba(38, 178, 255, 0.42),
+                inset 0 0 14px rgba(38, 178, 255, 0.16);
+        }
+
+        .search-icon {
+            color: #9be8ff;
+            font-size: 18px;
             user-select: none;
+            flex-shrink: 0;
         }
-
-        /* SEARCH FORM */
-
-        .search-overlay {
-            position: absolute;
-            inset: 0;
-            margin: 0;
-            pointer-events: none;
-        }
-
-        /* TEXT INPUT */
 
         .search-input {
-            position: absolute;
-
-            left: 24.50%;
-            top: 64.0%;
-
-            width: 43.20%;
-            height: 5.70%;
-
-            min-width: 0;
-            margin: 0;
-
+            display: block;
+            flex: 1 1 auto;
+            min-width: 160px;
+            background: transparent;
             border: none;
             outline: none;
-            border-radius: 0;
-
-            appearance: none;
-            -webkit-appearance: none;
-
-            padding: 0 14px;
-
-            background: linear-gradient(
-                90deg,
-                rgba(3, 18, 54, 0.98),
-                rgba(2, 20, 58, 0.96) 75%,
-                rgba(3, 18, 54, 0.94)
-            );
-
             color: #ffffff;
-
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: clamp(13px, 1.36vw, 23px);
-            font-weight: 400;
-
-            line-height: 1.2;
-
-            caret-color: white;
-
-            pointer-events: auto;
-
-            box-shadow: none;
-            text-align: left;
+            font-size: clamp(15px, 1.4vw, 17px);
+            padding: 12px 4px;
         }
 
         .search-input::placeholder {
-            color: rgba(230, 240, 255, 0.92);
-            opacity: 1;
+            color: rgba(212, 232, 255, 0.78);
         }
-
-        .search-input:focus,
-        .search-input:focus-visible {
-            border: none;
-            outline: none;
-            box-shadow: none;
-        }
-
-        /* SEARCH ICON CLICK AREA */
-
-        .icon-hit {
-            position: absolute;
-
-            left: 23.25%;
-            top: 64.20%;
-
-            width: 5.90%;
-            height: 7.50%;
-
-            border: none;
-            background: transparent;
-
-            cursor: text;
-            pointer-events: auto;
-        }
-
-        /* SEARCH BUTTON CLICK AREA */
 
         .search-submit {
-            position: absolute;
-
-            left: 70.70%;
-            top: 63.00%;
-
-            width: 10.15%;
-            height: 6.30%;
-
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            white-space: nowrap;
             border: none;
             border-radius: 999px;
-
-            background: transparent;
-
+            background: linear-gradient(135deg, #1b88ff, #3bd6ff);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 13px 26px;
             cursor: pointer;
-            pointer-events: auto;
+            box-shadow: 0 0 18px rgba(59, 214, 255, 0.55);
+            transition: 0.2s ease;
         }
 
         .search-submit:hover {
-            box-shadow: 0 0 18px rgba(50, 195, 255, 0.25);
+            transform: translateY(-1px) scale(1.03);
+            box-shadow: 0 0 24px rgba(59, 214, 255, 0.82);
         }
 
-        .icon-hit:focus-visible,
-        .search-submit:focus-visible {
-            outline: 2px solid rgba(210, 245, 255, 0.95);
-            outline-offset: 2px;
+        .shortcuts {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
         }
 
-        /* ROTATING GALAXY TRAILS */
-
-        .galaxy-trail {
-            position: absolute;
-            z-index: 1;
-
-            pointer-events: none;
-            border-radius: 50%;
-
-            opacity: 0.52;
-            mix-blend-mode: screen;
-
-            -webkit-mask: radial-gradient(
-                ellipse,
-                transparent 60%,
-                #000 61.5%,
-                #000 62.5%,
-                transparent 64%
-            );
-
-            mask: radial-gradient(
-                ellipse,
-                transparent 60%,
-                #000 61.5%,
-                #000 62.5%,
-                transparent 64%
-            );
-
-            background: conic-gradient(
-                from 0deg,
-                transparent 0 15%,
-                rgba(65, 177, 255, 0) 18%,
-                rgba(75, 195, 255, 0.75) 23%,
-                transparent 29% 57%,
-                rgba(174, 91, 255, 0.64) 62%,
-                transparent 68% 100%
-            );
-
-            filter: drop-shadow(0 0 7px rgba(63, 159, 255, 0.7));
-
-            animation: trail-rotate 26s linear infinite;
+        .shortcut {
+            padding: 8px 16px;
+            border: 1px solid rgba(110, 190, 255, 0.38);
+            border-radius: 999px;
+            color: #d6e8ff;
+            background: rgba(8, 22, 54, 0.74);
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s ease;
         }
 
-        .trail-left {
-            left: 3%;
-            top: 33%;
-            width: 29%;
-            height: 25%;
+        .shortcut:hover {
+            color: #ffffff;
+            border-color: #52eaff;
+            box-shadow: 0 0 15px rgba(0, 207, 255, 0.4);
+            transform: translateY(-2px);
         }
 
-        .trail-right {
-            right: 1%;
-            top: 12%;
-            width: 32%;
-            height: 29%;
-
-            animation-duration: 34s;
-            animation-direction: reverse;
+        /* Results */
+        .result-area {
+            width: min(880px, 100%);
+            margin: 26px auto 0;
         }
-
-        .trail-lower {
-            right: 0;
-            top: 54%;
-            width: 21%;
-            height: 19%;
-
-            animation-duration: 22s;
-        }
-
-        /* NEBULA ANIMATION */
-
-        .nebula-glow {
-            position: absolute;
-            z-index: 1;
-
-            pointer-events: none;
-            border-radius: 50%;
-
-            filter: blur(30px);
-            mix-blend-mode: screen;
-
-            opacity: 0.33;
-        }
-
-        .nebula-left {
-            left: 2%;
-            top: 31%;
-            width: 28%;
-            height: 29%;
-
-            background: radial-gradient(
-                ellipse,
-                rgba(28, 133, 255, 0.38),
-                rgba(117, 60, 255, 0.14) 48%,
-                transparent 73%
-            );
-
-            animation: nebula-left 12s ease-in-out infinite alternate;
-        }
-
-        .nebula-right {
-            right: 0;
-            top: 9%;
-            width: 32%;
-            height: 32%;
-
-            background: radial-gradient(
-                ellipse,
-                rgba(24, 167, 255, 0.32),
-                rgba(158, 64, 255, 0.17) 50%,
-                transparent 74%
-            );
-
-            animation: nebula-right 15s ease-in-out infinite alternate;
-        }
-
-        /* MOVING STARS AND COMETS */
-
-        .motion-canvas {
-            position: absolute;
-            inset: 0;
-
-            z-index: 2;
-
-            width: 100%;
-            height: 100%;
-
-            pointer-events: none;
-            mix-blend-mode: screen;
-        }
-
-        /* SEARCH RESULT MESSAGE */
 
         .result-toast {
-            position: fixed;
-            z-index: 8;
-            left: 50%;
-            bottom: 18px;
-            transform: translateX(-50%);
-            width: min(92vw, 760px);
-            max-height: 48vh;
-            overflow-y: auto;
-            padding: 13px 18px;
-            border: 1px solid rgba(79, 190, 255, 0.8);
-            border-radius: 14px;
-            background: rgba(2, 13, 38, 0.97);
-            color: #f2f7ff;
-            box-shadow: 0 0 22px rgba(0, 157, 255, 0.35);
-            text-align: left;
-            font-size: 15px;
+            background: rgba(5, 16, 44, 0.9);
+            border: 1px solid rgba(93, 218, 255, 0.5);
+            border-radius: 18px;
+            padding: 24px;
             backdrop-filter: blur(12px);
+            box-shadow: 0 0 25px rgba(0, 207, 255, 0.18);
+            overflow-wrap: anywhere;
         }
 
-        .result-toast > strong {
-            display: block;
-            margin-bottom: 8px;
-            text-align: center;
+        .result-message {
+            color: #68eaff;
+            font-size: 17px;
+            margin-bottom: 16px;
         }
 
         .search-result {
-            padding: 10px 4px;
-            border-top: 1px solid rgba(110, 190, 255, 0.24);
+            padding: 16px 0;
+            border-top: 1px solid rgba(130, 170, 220, 0.2);
+        }
+
+        .search-result h3 {
+            color: #ffffff;
+            font-size: 17px;
+            margin-bottom: 8px;
         }
 
         .search-result a {
-            display: block;
-            margin: 0 0 5px;
-            color: #53d8ff;
-            font-weight: 700;
-            overflow-wrap: anywhere;
+            color: #68eaff;
+            text-decoration: none;
+        }
+
+        .search-result a:hover {
+            text-decoration: underline;
         }
 
         .search-result p {
-            margin: 4px 0;
-            line-height: 1.45;
+            color: #c3d2ec;
+            line-height: 1.6;
+            margin: 6px 0;
         }
 
         .search-result small {
-            color: rgba(220, 235, 255, 0.72);
-            overflow-wrap: anywhere;
+            color: #8ea5cc;
+            line-height: 1.7;
         }
 
-        /* ANIMATIONS */
-
-        @keyframes reference-drift {
-            0% {
-                transform: scale(1.005) translate3d(-0.20%, 0.10%, 0);
-            }
-
-            50% {
-                transform: scale(1.035) translate3d(0.22%, -0.18%, 0);
-            }
-
-            100% {
-                transform: scale(1.065) translate3d(-0.22%, 0.16%, 0);
-            }
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 16px 20px 22px;
+            color: rgba(212, 232, 255, 0.85);
+            font-size: 13px;
+            border-top: 1px solid rgba(100, 200, 255, 0.14);
+            background: rgba(2, 8, 24, 0.65);
+            backdrop-filter: blur(8px);
         }
 
-        @keyframes trail-rotate {
-            to {
-                transform: rotate(360deg);
-            }
+        footer span {
+            color: #49d5ff;
+            font-weight: 700;
         }
 
-        @keyframes nebula-left {
-            from {
-                transform: translate3d(-7%, 4%, 0) scale(0.84);
-                opacity: 0.19;
+        @media (max-width: 720px) {
+            nav {
+                border-radius: 22px;
+                flex-direction: column;
+                padding: 12px 16px;
             }
-
-            to {
-                transform: translate3d(11%, -8%, 0) scale(1.18);
-                opacity: 0.48;
+            .search-form {
+                flex-wrap: wrap;
+                border-radius: 24px;
+                padding: 10px 14px;
             }
-        }
-
-        @keyframes nebula-right {
-            from {
-                transform: translate3d(7%, -5%, 0) scale(1.16);
-                opacity: 0.18;
-            }
-
-            to {
-                transform: translate3d(-10%, 8%, 0) scale(0.88);
-                opacity: 0.46;
+            .search-submit {
+                width: 100%;
+                padding: 11px 18px;
             }
         }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 700px) {
-            .nova-stage {
-                min-height: 430px;
-            }
-
-            .search-input {
-                font-size: clamp(11px, 2.1vw, 15px);
-                padding: 0 7px;
-            }
-
-            .result-toast {
-                font-size: 13px;
-            }
-
-            .nebula-glow {
-                filter: blur(18px);
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .reference-scene {
-                animation-duration: 55s;
-            }
-
-            .galaxy-trail {
-                animation-duration: 70s;
-            }
-
-            .nebula-glow {
-                animation-duration: 45s;
-            }
-        }
-
     </style>
 </head>
 
 <body>
+<div class="cosmic-page">
+    <canvas id="starCanvas"></canvas>
 
-    <main class="nova-stage" aria-label="NovaSearch home page">
+    <div class="nav-wrap">
+        <nav>
+            <a class="logo" href="/">
+                <span class="nav-badge" aria-hidden="true">
+                    <img id="navLogoImg" src="{{ url_for('static', filename='images/nova-nav-logo.png') }}" alt="">
+                </span>
+                <span>NOVA<span>SEARCH</span></span>
+            </a>
+            <div class="nav-links">
+                <a class="active" href="/">Home</a>
+                <a href="/crawl">Crawler</a>
+                <a href="/documents">Documents</a>
+            </div>
+        </nav>
+    </div>
 
-        <div class="reference-scene">
+    <main>
+        <section class="hero">
+           <div class="hero-emblem" aria-hidden="true">
+             <img id="heroLogoImg" src="{{ url_for('static', filename='images/nova-hero-logo.png') }}" alt="">
+            <span class="hero-emblem-glyph" id="heroGlyph" style="display:none;">&#10022;</span>
+           </div>
 
-            <img
-                src="{{ url_for('static', filename='images/novasearch-reference.webp') }}"
-                alt="NovaSearch cosmic galaxy homepage design"
-                draggable="false"
-            >
+            <h1>NovaSearch</h1>
+            <p class="tagline">Search Smarter. Explore More.</p>
 
-            <form
-                class="search-overlay"
-                method="POST"
-                action="/"
-                role="search"
-            >
-
+            <form class="search-form" method="POST" action="/" role="search">
+                <span class="search-icon" aria-hidden="true">&#128269;</span>
                 <input
                     class="search-input"
                     id="novaSearchInput"
@@ -462,293 +447,127 @@
                     value="{{ search|default('', true) }}"
                     maxlength="200"
                     autocomplete="off"
-                    placeholder="Search crawled pages... (e.g. Python, Mars, AI)"
-                    aria-label="Search indexed webpage content"
-                >
-
-                <button
-                    class="icon-hit"
-                    type="button"
-                    aria-label="Focus search input"
-                ></button>
-
-                <button
-                    class="search-submit"
-                    type="submit"
+                    placeholder="Search anything... (e.g. google, youtube)"
                     aria-label="Search NovaSearch"
-                ></button>
-
+                    required
+                >
+                <button class="search-submit" type="submit">&#10148; Search</button>
             </form>
 
-        </div>
+            <div class="shortcuts">
+                <a class="shortcut" href="https://www.google.com" target="_blank" rel="noopener noreferrer">Google</a>
+                <a class="shortcut" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">YouTube</a>
+                <a class="shortcut" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a class="shortcut" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a class="shortcut" href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+            </div>
+        </section>
 
-        <div class="galaxy-trail trail-left" aria-hidden="true"></div>
-        <div class="galaxy-trail trail-right" aria-hidden="true"></div>
-        <div class="galaxy-trail trail-lower" aria-hidden="true"></div>
+        {% if message %}
+        <section class="result-area">
+            <div class="result-toast">
+                <h3 class="result-message">{{ message }}</h3>
 
-        <div class="nebula-glow nebula-left" aria-hidden="true"></div>
-        <div class="nebula-glow nebula-right" aria-hidden="true"></div>
-
-        <canvas
-            class="motion-canvas"
-            id="cosmicMotion"
-            aria-hidden="true"
-        ></canvas>
-
-    </main>
-
-    {% if message %}
-        <section class="result-toast" role="status" aria-live="polite">
-            <strong>{{ message }}</strong>
-
-            {% for item in results %}
+                {% if result %}
                 <article class="search-result">
-                    <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
-                        {{ item.title }}
+                    <h3>Website Shortcut</h3>
+                    <a href="{{ result }}" target="_blank" rel="noopener noreferrer">
+                        Open {{ search }}
                     </a>
+                    <p>{{ result }}</p>
+                </article>
+                {% endif %}
+
+                {% for item in results %}
+                <article class="search-result">
+                    <h3>
+                        <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+                            {{ item.title }}
+                        </a>
+                    </h3>
                     <p>{{ item.snippet }}</p>
                     <small>
-                        {{ item.url }} · Relevance: {{ item.score }}
-                        · Matched: {{ item.matched_terms|join(', ') }}
+                        {{ item.url }}
+                        <br>
+                        Relevance: {{ item.score }}
+                        <br>
+                        Matched: {{ item.matched_terms|join(', ') }}
                     </small>
                 </article>
-            {% endfor %}
+                {% endfor %}
+            </div>
         </section>
-    {% endif %}
+        {% endif %}
+    </main>
 
-    <script>
-        (() => {
+    <footer>
+        Powered by <span>NovaSearch</span> · Search Smarter. Explore More.
+    </footer>
+</div>
 
-            const input = document.getElementById('novaSearchInput');
+<script>
+    const navLogoImg = document.getElementById("navLogoImg");
+    if (navLogoImg) {
+        navLogoImg.addEventListener("error", () => navLogoImg.remove());
+    }
 
-            const focusButton = document.querySelector('.icon-hit');
+    const heroLogoImg = document.getElementById("heroLogoImg");
+    const heroGlyph = document.getElementById("heroGlyph");
+    if (heroLogoImg && heroGlyph) {
+        heroLogoImg.addEventListener("error", () => {
+            heroLogoImg.remove();
+            heroGlyph.style.display = "inline";
+        });
+    }
 
-            if (input && focusButton) {
-                focusButton.addEventListener('click', () => {
-                    input.focus();
-                });
+    const canvas = document.getElementById("starCanvas");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = [];
+
+        for (let i = 0; i < 140; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 1.6,
+                speed: Math.random() * 0.3 + 0.08,
+                opacity: Math.random() * 0.85
+            });
+        }
+    }
+
+    function animateStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        stars.forEach((star) => {
+            star.y += star.speed;
+            if (star.y > canvas.height) {
+                star.y = 0;
+                star.x = Math.random() * canvas.width;
             }
-
-            const canvas = document.getElementById('cosmicMotion');
-
-            if (!canvas) return;
-
-            const ctx = canvas.getContext('2d');
-
-            if (!ctx) return;
-
-            let width = 0;
-            let height = 0;
-            let dpr = 1;
-
-            let stars = [];
-            let comets = [];
-            let lastComet = 0;
-
-            const rand = (a, b) => {
-                return a + Math.random() * (b - a);
-            };
-
-            function resize() {
-
-                const rect = canvas.getBoundingClientRect();
-
-                width = rect.width;
-                height = rect.height;
-
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-                canvas.width = Math.round(width * dpr);
-                canvas.height = Math.round(height * dpr);
-
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-                const count = Math.max(
-                    130,
-                    Math.min(240, Math.round(width * height / 6200))
-                );
-
-                stars = Array.from({ length: count }, () => ({
-
-                    x: rand(0, width),
-                    y: rand(0, height),
-
-                    r: rand(0.35, 1.45),
-
-                    vx: rand(-0.25, 0.25),
-                    vy: rand(0.10, 0.48),
-
-                    phase: rand(0, Math.PI * 2),
-
-                    hue: Math.random() > 0.28
-                        ? rand(190, 215)
-                        : rand(255, 285)
-
-                }));
-
-            }
-
-            function spawnComet() {
-
-                const fromLeft = Math.random() > 0.48;
-
-                const x = fromLeft ? -70 : rand(0, width);
-
-                const y = fromLeft
-                    ? rand(0, height * 0.82)
-                    : -55;
-
-                const angle = fromLeft
-                    ? rand(-0.12, 0.40)
-                    : rand(0.35, 0.72);
-
-                const speed = rand(5.8, 9.2);
-
-                comets.push({
-
-                    x,
-                    y,
-
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-
-                    age: 0,
-                    maxAge: rand(48, 78),
-
-                    tail: rand(70, 125),
-                    width: rand(1.1, 2.1)
-
-                });
-
-            }
-
-            function draw(time) {
-
-                ctx.clearRect(0, 0, width, height);
-
-                /* MOVING STARS */
-
-                for (const s of stars) {
-
-                    s.x += s.vx;
-                    s.y += s.vy;
-
-                    if (s.y > height + 4) {
-                        s.y = -4;
-                        s.x = rand(0, width);
-                    }
-
-                    if (s.x < -4) s.x = width + 4;
-                    if (s.x > width + 4) s.x = -4;
-
-                    const alpha =
-                        0.28 +
-                        (Math.sin(time * 0.0025 + s.phase) + 1) * 0.34;
-
-                    ctx.beginPath();
-
-                    ctx.fillStyle =
-                        `hsla(${s.hue},100%,86%,${alpha})`;
-
-                    ctx.shadowColor =
-                        `hsla(${s.hue},100%,75%,${alpha})`;
-
-                    ctx.shadowBlur = s.r * 7;
-
-                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-
-                    ctx.fill();
-
-                }
-
-                ctx.shadowBlur = 0;
-
-                /* SHOOTING STARS */
-
-                if (time - lastComet > rand(1100, 2100)) {
-
-                    spawnComet();
-
-                    lastComet = time;
-
-                }
-
-                for (let i = comets.length - 1; i >= 0; i--) {
-
-                    const c = comets[i];
-
-                    c.x += c.vx;
-                    c.y += c.vy;
-
-                    c.age++;
-
-                    const alpha = Math.max(
-                        0,
-                        1 - c.age / c.maxAge
-                    );
-
-                    const tx = c.x - c.vx * (c.tail / 8);
-                    const ty = c.y - c.vy * (c.tail / 8);
-
-                    const grad = ctx.createLinearGradient(
-                        tx,
-                        ty,
-                        c.x,
-                        c.y
-                    );
-
-                    grad.addColorStop(
-                        0,
-                        'rgba(75,130,255,0)'
-                    );
-
-                    grad.addColorStop(
-                        1,
-                        `rgba(192,239,255,${alpha})`
-                    );
-
-                    ctx.strokeStyle = grad;
-
-                    ctx.lineWidth = c.width;
-
-                    ctx.shadowColor = 'rgba(55,160,255,.95)';
-                    ctx.shadowBlur = 14;
-
-                    ctx.beginPath();
-
-                    ctx.moveTo(tx, ty);
-                    ctx.lineTo(c.x, c.y);
-
-                    ctx.stroke();
-
-                    if (
-                        c.age > c.maxAge ||
-                        c.x > width + 140 ||
-                        c.y > height + 140
-                    ) {
-                        comets.splice(i, 1);
-                    }
-
-                }
-
-                ctx.shadowBlur = 0;
-
-                requestAnimationFrame(draw);
-
-            }
-
-            resize();
-
-            window.addEventListener(
-                'resize',
-                resize,
-                { passive: true }
-            );
-
-            requestAnimationFrame(draw);
-
-        })();
-    </script>
-
+            ctx.beginPath();
+            ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(165, 224, 255, ${star.opacity})`;
+            ctx.fill();
+        });
+
+        requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    animateStars();
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "/" && document.activeElement.tagName !== "INPUT") {
+            event.preventDefault();
+            document.getElementById("novaSearchInput").focus();
+        }
+    });
+</script>
 </body>
 </html>
